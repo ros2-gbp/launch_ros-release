@@ -2,63 +2,20 @@
 Changelog for package launch_testing_ros
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.31.0 (2026-12-09)
--------------------
-* Stop treating launch_testing_ros tests as examples (`#607 <https://github.com/ros2/launch_ros/issues/607>`_)
-  The files in launch_testing_ros/test/examples are run as tests, and are
-  the only functional tests of this package, but they were also installed
-  and documented as examples.
-  Three of them (set_param, check_node, check_msgs) are duplicated in the
-  launch_testing_examples package in ros2/examples and exercise nothing
-  specific to launch_testing_ros, so remove them, along with the
-  parameter_blackboard node and the rcl_interfaces test dependency that
-  only they used.
-  Move the remaining tests and their helper nodes directly into test/,
-  stop installing them to share/launch_testing_ros/examples, and point
-  the README at launch_testing_examples instead.
-  While here, fix wait_for_topic_launch_test to check the messages
-  received by the second WaitForTopics object rather than the first one,
-  which has already been shut down at that point.
-  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com>
-* Add missing rcl_interfaces test dependency to launch_testing_ros (`#599 <https://github.com/ros2/launch_ros/issues/599>`_)
+0.29.11 (2026-12-09)
+--------------------
+* Add missing rcl_interfaces test dependency to launch_testing_ros (backport `#599 <https://github.com/ros2/launch_ros/issues/599>`_) (`#606 <https://github.com/ros2/launch_ros/issues/606>`_)
+  * Add missing rcl_interfaces test dependency to launch_testing_ros (`#599 <https://github.com/ros2/launch_ros/issues/599>`_)
   The set_param_launch_test example uses rcl_interfaces, but it was not
   declared as a test dependency.
   Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
-* Always shut down WaitForTopics in wait_for_topic_launch_test (`#591 <https://github.com/ros2/launch_ros/issues/591>`_)
-  * Bound hangs outside tests and clean up leaked processes in launch_testing_ros
-  The per-test pytest-timeout from `#587 <https://github.com/ros2/launch_ros/issues/587>`_ did not stop ci.ros2.org
-  nightly_linux-aarch64_debug `#3744 <https://github.com/ros2/launch_ros/issues/3744>`_ from hanging in launch_testing_ros until
-  the 600 minute build timeout. pytest-timeout only covers test setup, call
-  and teardown, so a hang during collection, between tests, or in interpreter
-  shutdown after the session (non-daemon thread joins, atexit) is unbounded.
-  Arm a faulthandler watchdog over those phases so such a hang dumps every
-  thread's stack and exits. Also terminate any processes the tests left
-  running at session finish, since they can keep the interpreter from exiting
-  or hold the output pipe open so colcon never sees the package finish.
-  * Don't terminate multiprocessing helper processes as leaked
-  multiprocessing's resource tracker and forkserver (started by flake8's
-  parallel jobs) belong to the pytest interpreter itself, and were being
-  terminated at session finish on Linux CI.
-  * Always shut down WaitForTopics in wait_for_topic_launch_test
-  WaitForTopics spins on a non-daemon thread that only shutdown() stops. The
-  manual wait()/shutdown() cases called shutdown() after their assertions, so
-  when wait() timed out the assertion failed, the spin thread kept running,
-  and the interpreter hung at exit after pytest finished. That is what kept
-  nightly_linux-aarch64_debug `#3744 <https://github.com/ros2/launch_ros/issues/3744>`_ running until the 600 minute build timeout.
-  Call shutdown() in a finally block, and raise the 2 second timeouts that
-  wait() was intermittently exceeding on Debug builds.
-  * Show shutdown() in a finally block in the WaitForTopics docstring
-  The manual wait()/shutdown() examples called shutdown() after an assert, the
-  same pattern that left a spin thread running and hung the interpreter at exit
-  in launch_testing_ros's own test. Recommend the context manager, and show
-  shutdown() in a finally block for the manual forms. Also fix the example's
-  call to the nonexistent messages_received() (it is received_messages()).
-  * Remove the conftest watchdog and leaked-process cleanup
-  These were diagnostics for tracking down the hang, which is now fixed
-  by always calling WaitForTopics.shutdown() in the test. Drop them and
-  the python3-psutil test dependency, per review.
+  (cherry picked from commit 55a7767a032ea171f9c566897b1fea6856d7090e)
+  # Conflicts:
+  #	launch_testing_ros/package.xml
+  * Fix conflicts.
   ---------
-* Support multi-line rmw_output_prefixes resources (`#589 <https://github.com/ros2/launch_ros/issues/589>`_)
+  Co-authored-by: Chris Lalancette <clalancette@gmail.com>
+* Support multi-line rmw_output_prefixes resources (`#589 <https://github.com/ros2/launch_ros/issues/589>`_) (`#590 <https://github.com/ros2/launch_ros/issues/590>`_)
   launch_testing's basic_output_filter now accepts a prefix that spans
   several lines, written as a string containing newline characters. An
   RMW registering its prefixes through the rmw_output_prefixes ament index
@@ -70,27 +27,20 @@ Changelog for package launch_testing_ros
   launch_testing, so launch_testing keeps seeing plain strings. The escape
   is only decoded for prefixes; patterns are regexes, where '\n' already
   has a meaning of its own.
-* Contributors: Chris Lalancette, Michael Carroll
+  (cherry picked from commit a912065c4cddf9528d2daafd2faccd82518360b1)
+  Co-authored-by: Chris Lalancette <clalancette@gmail.com>
+* Contributors: mergify[bot]
 
-0.30.3 (2026-10-23)
--------------------
-* Add a per-test timeout to launch_testing_ros (`#587 <https://github.com/ros2/launch_ros//issues/587>`_)
-* Contributors: Michael Carroll
+0.29.10 (2026-10-23)
+--------------------
 
-0.30.2 (2026-10-06)
+0.29.9 (2026-07-02)
 -------------------
-* Remove unused args parameter from main() in Python files (`#580 <https://github.com/ros2/launch_ros/issues/580>`_)
-* Use the SPDX identifier Apache-2.0 in license declarations (`#578 <https://github.com/ros2/launch_ros/issues/578>`_)
-* Contributors: Michael Carroll, mahatsafa
+* Fix Pytest 8/9 compatibility in launch_testing_ros hooks (backport `#540 <https://github.com/ros2/launch_ros/issues/540>`_) (`#541 <https://github.com/ros2/launch_ros/issues/541>`_)
+* Contributors: mergify[bot]
 
-0.30.1 (2026-07-02)
+0.29.8 (2026-04-30)
 -------------------
-
-0.30.0 (2026-05-07)
--------------------
-* Fix launch_testing_ros so it works with pytest 7. (`#543 <https://github.com/ros2/launch_ros/issues/543>`_)
-* Fix Pytest 8/9 compatibility in launch_testing_ros hooks (`#540 <https://github.com/ros2/launch_ros/issues/540>`_)
-* Contributors: Chris Lalancette, Michael Carroll
 
 0.29.7 (2026-04-09)
 -------------------

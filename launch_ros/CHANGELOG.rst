@@ -2,54 +2,20 @@
 Changelog for package launch_ros
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.31.0 (2026-12-09)
--------------------
-* Make the launch_ros node name unique across PID namespaces (`#603 <https://github.com/ros2/launch_ros/issues/603>`_)
-  The node that launch_ros creates for its own use was named
-  launch_ros\_<pid>. A PID is only unique within one PID namespace, so
-  every `ros2 launch` running as the entrypoint of a container is PID 1
-  and ends up as /launch_ros_1 in the same ROS graph.
-  Build the name from the host name, the PID and a random suffix
-  instead, as launch.substitutions.AnonName does. The random suffix is
-  required because containers sharing the host network also share the
-  host name.
-  Fixes `#602 <https://github.com/ros2/launch_ros/issues/602>`_
-  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com>
-* Remove deprecated launch_ros.events.lifecycle.matches_node_name (`#601 <https://github.com/ros2/launch_ros/issues/601>`_)
-  `launch_ros.events.lifecycle.matches_node_name()` has been deprecated
-  since https://github.com/ros2/launch_ros/pull/282 (Humble) in favor of
-  `launch_ros.events.matches_node_name()`.
-* Remove stale default note from LifecycleNode docstring (`#600 <https://github.com/ros2/launch_ros/issues/600>`_)
-  The `name` parameter of `LifecycleNode` has not had a default value
-  since https://github.com/ros2/launch_ros/pull/190, so the docstring
-  should not say that it defaults to `None` and that the default will be
-  removed.
-* Time out waiting for a LoadNode response in LoadComposableNodes (`#588 <https://github.com/ros2/launch_ros/issues/588>`_)
-  _load_node waits on the service response with no deadline. If the response
-  is lost, which rmw_fastrtps does when the server's response writer has not
-  yet matched the client's response reader, the action blocks forever and
-  test_load_node_with_param_file hangs until the pytest timeout.
-  Add response_timeout, defaulting to 60 seconds, after which the request is
-  logged as failed and abandoned. It is not re-sent, as the container may
-  already have loaded the node. None keeps the old behavior.
-* Contributors: Christophe Bedard, Michael Carroll, Tomoya Fujita
+0.29.11 (2026-12-09)
+--------------------
 
-0.30.3 (2026-10-23)
--------------------
+0.29.10 (2026-10-23)
+--------------------
+* Add ament-index resource substitution (`#522 <https://github.com/ros2/launch_ros//issues/522>`_) (`#576 <https://github.com/ros2/launch_ros//issues/576>`_)
+* Contributors: mergify[bot]
 
-0.30.2 (2026-10-06)
+0.29.9 (2026-07-02)
 -------------------
-* Use the SPDX identifier Apache-2.0 in license declarations (`#578 <https://github.com/ros2/launch_ros/issues/578>`_)
-* Release ROS adapter resources during shutdown (`#566 <https://github.com/ros2/launch_ros/issues/566>`_)
-* Add ament-index resource substitution (`#522 <https://github.com/ros2/launch_ros/issues/522>`_)
-* Contributors: Michael Carroll, Nathan Wiebe Neufeldt, ktyang
+* fix: reject deprecated node-name frontend key (`#538 <https://github.com/ros2/launch_ros/issues/538>`_) (`#545 <https://github.com/ros2/launch_ros/issues/545>`_)
+* Contributors: mergify[bot]
 
-0.30.1 (2026-07-02)
--------------------
-* fix: reject deprecated node-name frontend key (`#538 <https://github.com/ros2/launch_ros/issues/538>`_)
-* Contributors: Lidang Jiang
-
-0.30.0 (2026-05-07)
+0.29.8 (2026-04-30)
 -------------------
 
 0.29.7 (2026-04-09)
